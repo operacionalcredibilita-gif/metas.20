@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ranking de Metas - Maio</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --gold: #b8972a;
+      --gold-dark: #a07820;
+      --green-meta: #2a7a2a;
+      --bg: #f5f4f0;
+      --bg-card: #ffffff;
+      --bg-secondary: #eeecea;
+      --text-primary: #1a1a18;
+      --text-secondary: #5f5e5a;
+      --text-tertiary: #888780;
+      --border: rgba(0,0,0,0.12);
+      --border-strong: rgba(0,0,0,0.22);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 25px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .header {
+      background: #111110;
+      padding: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-title {
+      font-size: 23px;
+      font-weight: bold;
+      color: var(--gold);
+    }
+
+    .subtitle {
+      color: #999;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    .trophy {
+      font-size: 34px;
+    }
+
+    .section {
+      padding: 22px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--text-tertiary);
+      margin-bottom: 15px;
+      text-transform: uppercase;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .inp-group label {
+      font-size: 12px;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .inp-group input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      font-size: 14px;
+    }
+
+    .update-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--gold);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .update-btn:hover {
+      background: var(--gold-dark);
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .metric-card {
+      background: var(--bg-secondary);
+      padding: 16px;
+      border-radius: 10px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--gold);
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rank-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rank-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rank-name {
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .rank-commission {
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .rank-pct {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .bar-wrap {
+      width: 100%;
+      height: 4px;
+      background: #ddd;
+      margin-top: 12px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--gold);
+    }
+
+    .chart-wrap {
+      width: 100%;
+      height: 300px;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    @media(max-width:700px){
+
+      .input-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .metrics-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div>
+      <div class="logo-title">
+        🏆 Ranking Maio
+      </div>
+
+      <div class="subtitle">
+        Meta: R$ 800,00
+      </div>
+    </div>
+
+    <div class="trophy">
+      🥇
+    </div>
+  </div>
+
+  <div class="section">
+
+    <div class="section-label">
+      Editar comissões
+    </div>
+
+    <div class="input-row" id="inputs"></div>
+
+    <button class="update-btn" onclick="atualizar()">
+      Atualizar ranking
+    </button>
+
+    <button class="update-btn" onclick="adicionarPessoa()">
+      + Adicionar pessoa
+    </button>
+
+  </div>
+
+  <hr>
+
+  <div class="section">
+
+    <div class="section-label">
+      Resumo do time
+    </div>
+
+    <div class="metrics-row" id="metrics"></div>
+
+  </div>
+
+  <hr>
+
+  <div class="section">
+
+    <div class="section-label">
+      Ranking
+    </div>
+
+    <div class="ranking-list" id="ranking"></div>
+
+  </div>
+
+  <hr>
+
+  <div class="section">
+
+    <div class="section-label">
+      Comparativo
+    </div>
+
+    <div class="chart-wrap">
+      <canvas id="chart"></canvas>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  const META = 800;
+
+  let vendedoras = JSON.parse(
+    localStorage.getItem('rankingMaio')
+  ) || [
+
+    { nome: 'Giovanna', comissao: 0 },
+    { nome: 'Isabelly', comissao: 1028.77 },
+    { nome: 'Vitoria', comissao: 191.20 },
+    { nome: 'Iohanni', comissao: 15.36 },
+    { nome: 'Keth', comissao: 295.83 }
+
+  ];
+
+  let chart;
+
+  function salvar() {
+
+    localStorage.setItem(
+      'rankingMaio',
+      JSON.stringify(vendedoras)
+    );
+  }
+
+  function adicionarPessoa() {
+
+    const nome = prompt(
+      'Nome da nova pessoa:'
+    );
+
+    if(!nome || nome.trim() === '') return;
+
+    vendedoras.push({
+      nome: nome.trim(),
+      comissao: 0
+    });
+
+    salvar();
+
+    buildInputs();
+
+    render();
+  }
+
+  function buildInputs() {
+
+    const wrap =
+      document.getElementById('inputs');
+
+    wrap.innerHTML = '';
+
+    vendedoras.forEach((v, i) => {
+
+      wrap.innerHTML += `
+        <div class="inp-group">
+
+          <label>${v.nome}</label>
+
+          <input
+            type="number"
+            id="inp${i}"
+            value="${v.comissao}"
+            step="0.01"
+          />
+
+        </div>
+      `;
+    });
+  }
+
+  function atualizar() {
+
+    vendedoras.forEach((v, i) => {
+
+      v.comissao =
+        parseFloat(
+          document.getElementById(
+            'inp' + i
+          ).value
+        ) || 0;
+    });
+
+    salvar();
+
+    render();
+  }
+
+  function renderMetrics() {
+
+    const total =
+      vendedoras.reduce(
+        (s, v) => s + v.comissao,
+        0
+      );
+
+    const media =
+      total / vendedoras.length;
+
+    const bateram =
+      vendedoras.filter(
+        v => v.comissao >= META
+      ).length;
+
+    document.getElementById('metrics')
+    .innerHTML = `
+
+      <div class="metric-card">
+        <div class="metric-label">
+          Total
+        </div>
+
+        <div class="metric-value">
+          R$ ${total.toLocaleString(
+            'pt-BR',
+            { minimumFractionDigits:2 }
+          )}
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">
+          Média
+        </div>
+
+        <div class="metric-value">
+          R$ ${media.toLocaleString(
+            'pt-BR',
+            { minimumFractionDigits:2 }
+          )}
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">
+          Bateram meta
+        </div>
+
+        <div class="metric-value">
+          ${bateram}/${vendedoras.length}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderRanking() {
+
+    const sorted =
+      [...vendedoras]
+      .sort((a,b) =>
+        b.comissao - a.comissao
+      );
+
+    document.getElementById('ranking')
+    .innerHTML = sorted.map(v => {
+
+      const pct =
+        Math.round(
+          (v.comissao / META) * 100
+        );
+
+      return `
+        <div class="rank-item">
+
+          <div class="rank-top">
+
+            <div>
+              <div class="rank-name">
+                ${v.nome}
+              </div>
+
+              <div class="rank-pct">
+                ${pct}% da meta
+              </div>
+            </div>
+
+            <div class="rank-commission">
+              R$ ${v.comissao.toLocaleString(
+                'pt-BR',
+                { minimumFractionDigits:2 }
+              )}
+            </div>
+
+          </div>
+
+          <div class="bar-wrap">
+            <div
+              class="bar-fill"
+              style="width:${Math.min(pct,100)}%">
+            </div>
+          </div>
+
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderChart() {
+
+    const sorted =
+      [...vendedoras]
+      .sort((a,b) =>
+        b.comissao - a.comissao
+      );
+
+    const labels =
+      sorted.map(v => v.nome);
+
+    const data =
+      sorted.map(v =>
+        Math.round(
+          (v.comissao / META) * 100
+        )
+      );
+
+    if(chart) {
+      chart.destroy();
+    }
+
+    chart = new Chart(
+      document.getElementById('chart'),
+
+      {
+        type: 'bar',
+
+        data: {
+
+          labels,
+
+          datasets: [{
+            label: '% da meta',
+            data,
+            borderRadius: 8
+          }]
+        },
+
+        options: {
+
+          responsive: true,
+
+          maintainAspectRatio: false,
+
+          plugins: {
+            legend: {
+              display: false
+            }
+          },
+
+          scales: {
+            x: {
+              max: 130
+            }
+          }
+        }
+      }
+    );
+  }
+
+  function render() {
+
+    renderMetrics();
+
+    renderRanking();
+
+    renderChart();
+  }
+
+  buildInputs();
+
+  render();
+</script>
+
+</body>
+</html>
